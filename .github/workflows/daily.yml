@@ -1,0 +1,25 @@
+name: Daglig aktieanalyse
+
+on:
+  schedule:
+    # cron kører i UTC. 06:00 UTC = 07:00 (vinter) / 08:00 (sommer) dansk tid.
+    # 1-5 = mandag til fredag. Juster timetallet hvis du vil have den tidligere/senere.
+    - cron: "0 6 * * 1-5"
+  workflow_dispatch:   # giver dig en "Run workflow"-knap til at teste manuelt
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python portfolio_agent.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
